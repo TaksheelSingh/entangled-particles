@@ -61,10 +61,36 @@ export class ChannelMesh {
     }
   }
 
+  isValidMessage(msg) {
+    if (!msg || typeof msg !== 'object') return false;
+    if (typeof msg.id !== 'string' || msg.id.length > 64 || msg.id === this.id) return false;
+    if (typeof msg.type !== 'string') return false;
+
+    // Strict numerical schema for geometry synchronization
+    if (msg.type === 'hello' || msg.type === 'window-update' || msg.type === 'welcome') {
+      const r = msg.rect;
+      if (!r || typeof r !== 'object') return false;
+      if (typeof r.x !== 'number' || !Number.isFinite(r.x)) return false;
+      if (typeof r.y !== 'number' || !Number.isFinite(r.y)) return false;
+      if (typeof r.w !== 'number' || !Number.isFinite(r.w) || r.w <= 0) return false;
+      if (typeof r.h !== 'number' || !Number.isFinite(r.h) || r.h <= 0) return false;
+    }
+
+    // Strict 8-band audio array schema
+    if (msg.type === 'audio-sync') {
+      if (!Array.isArray(msg.audio) || msg.audio.length !== 8) return false;
+      for (let i = 0; i < 8; i++) {
+        if (typeof msg.audio[i] !== 'number' || !Number.isFinite(msg.audio[i])) return false;
+      }
+    }
+
+    return true;
+  }
+
   initListeners() {
     this.channel.onmessage = (event) => {
       const msg = event.data;
-      if (!msg || msg.id === this.id) return;
+      if (!this.isValidMessage(msg)) return;
 
       if (msg.type === 'hello') {
         this.recordPeer(msg);

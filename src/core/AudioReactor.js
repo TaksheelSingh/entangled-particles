@@ -3,6 +3,7 @@ export class AudioReactor {
   constructor(onAudioUpdate) {
     this.onAudioUpdate = onAudioUpdate;
     this.audioContext = null;
+    this.stream = null;
     this.analyser = null;
     this.dataArray = null;
     this.bands = new Float32Array(8);
@@ -12,9 +13,9 @@ export class AudioReactor {
 
   async initMic() {
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      this.stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-      const source = this.audioContext.createMediaStreamSource(stream);
+      const source = this.audioContext.createMediaStreamSource(this.stream);
       this.analyser = this.audioContext.createAnalyser();
       this.analyser.fftSize = 256;
       this.analyser.smoothingTimeConstant = 0.8;
@@ -37,11 +38,42 @@ export class AudioReactor {
     return true;
   }
 
+  stop() {
+    this.isActive = false;
+    this.isSynthetic = false;
+    this.bands.fill(0);
+
+    // Stop and release microphone hardware tracks
+    if (this.stream) {
+      try {
+        this.stream.getTracks().forEach((track) => track.stop());
+      } catch (e) {
+        // Ignore track stop errors
+      }
+      this.stream = null;
+    }
+
+    // Suspend and close AudioContext
+    if (this.audioContext && this.audioContext.state !== 'closed') {
+      try {
+        this.audioContext.close();
+      } catch (e) {
+        // Ignore context close errors
+      }
+      this.audioContext = null;
+    }
+
+    this.analyser = null;
+    this.dataArray = null;
+
+    if (this.onAudioUpdate) {
+      this.onAudioUpdate(this.bands);
+    }
+  }
+
   toggle() {
     if (this.isActive) {
-      this.isActive = false;
-      this.bands.fill(0);
-      if (this.onAudioUpdate) this.onAudioUpdate(this.bands);
+      this.stop();
       return false;
     } else {
       return this.initMic();
