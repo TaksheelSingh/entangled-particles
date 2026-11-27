@@ -1,0 +1,24 @@
+# Dependencies
+node_modules/
+
+# Production build
+dist/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+*.log
+
+# Local test verification scripts
+verify_*.mjs
+*.test.mjs
+
+# Sensitive Decision Reports (Strict Quarantine)
+decision-reports/
+*decision-report*.md
+*DECISION*.md
