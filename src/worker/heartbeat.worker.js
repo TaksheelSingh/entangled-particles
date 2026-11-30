@@ -5,9 +5,10 @@ let heartbeatInterval = null;
 self.onmessage = (e) => {
   if (e.data === 'start') {
     if (!tickInterval) {
+      // 4ms tick (~240Hz) for ultra-high refresh rate displays (144Hz, 240Hz, 360Hz)
       tickInterval = setInterval(() => {
         self.postMessage({ type: 'tick' });
-      }, 16); // 60Hz tick
+      }, 4);
     }
     if (!heartbeatInterval) {
       heartbeatInterval = setInterval(() => {

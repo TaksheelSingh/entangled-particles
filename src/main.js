@@ -196,6 +196,9 @@ function animate(time) {
   const dt = Math.min((time - lastTime) * 0.001, 0.1);
   lastTime = time;
 
+  // Real-time per-frame coordinate change broadcast at native monitor refresh rate (144Hz / 240Hz)
+  channelMesh.checkAndBroadcast(false);
+
   const currentRect = channelMesh.getCurrentRect();
 
   // Collect and sort windows by open time (oldest gets Blue, next Red, Yellow, Paper)
